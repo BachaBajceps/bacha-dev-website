@@ -1,0 +1,390 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { getReadingTime } from '../utils/readingTime';
+
+const posts = await getCollection('blog')
+  .then((coll) => coll.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()))
+  .catch(() => []);
+
+const featuredPosts = posts.filter((post) => post.data.featured);
+const regularPosts = posts.filter((post) => !post.data.featured);
+
+// Extract unique tags for filtering
+const allTags = Array.from(
+  new Set(posts.flatMap((post) => post.data.tags || []))
+).sort();
+---
+
+<Layout>
+  <!-- Hero Section & Tactical Visualizer -->
+  <section class="py-12 md:py-16 border-b border-white/5 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+      <div class="space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-screeps-green/10 border border-screeps-green/30 text-screeps-green text-xs font-semibold uppercase">
+          <span class="w-2 h-2 rounded-sm bg-screeps-green"></span>
+          Engineering & Reverse Engineering Logs
+        </div>
+
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
+          Screeps Arena Research
+        </h1>
+
+        <p class="text-zinc-400 text-lg md:text-xl max-w-2xl leading-relaxed">
+          Documenting findings from reverse engineering the closed-source physics, movement heuristics, and economic decay rates of Screeps: Arena.
+        </p>
+
+        <!-- Search Bar Container -->
+        <div class="relative max-w-md w-full pt-2">
+          <label for="search-input" class="sr-only">Search devlog posts</label>
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400 pt-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search posts by title, body, or tags..."
+            class="w-full bg-[#0d0f10] border border-white/10 rounded-lg py-3 pl-10 pr-4 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-screeps-blue focus:ring-1 focus:ring-screeps-blue/30 transition-all font-mono"
+            aria-label="Search devlog posts"
+          />
+        </div>
+      </div>
+
+      <!-- Abstract Combat Animation Sidebar -->
+      <aside class="w-full flex items-center justify-center lg:justify-end" aria-label="Screeps Arena Engagement Display">
+        <div class="relative w-full max-w-[380px] aspect-square rounded-2xl border border-white/10 bg-[#07090a] p-5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden group">
+          <!-- Grid Overlay -->
+          <div class="absolute inset-0 opacity-15" style="background-image: linear-gradient(to right, #1f2937 1px, transparent 1px), linear-gradient(to bottom, #1f2937 1px, transparent 1px); background-size: 24px 24px;"></div>
+          
+          <!-- Tactical HUD lines -->
+          <div class="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-screeps-blue/60"></div>
+          <div class="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-screeps-blue/60"></div>
+          <div class="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-screeps-blue/60"></div>
+          <div class="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-screeps-blue/60"></div>
+          
+          <div class="absolute top-4 left-4 font-mono text-[9px] text-zinc-400 tracking-wider flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-screeps-green animate-ping"></span>
+            SYS_ENGAGED // TICK_SAMPLE
+          </div>
+          
+          <div class="absolute top-4 right-4 font-mono text-[9px] text-screeps-blue font-bold tracking-widest">
+            RADAR_DISPLAY
+          </div>
+
+          <!-- Abstract Screeps Combat Scene -->
+          <div class="relative w-full h-full flex items-center justify-center">
+            
+            <!-- Healer Creep (Player 1 - Green) -->
+            <div class="absolute bottom-[28%] left-[24%] -translate-x-1/2 translate-y-1/2 flex flex-col items-center gap-1 z-20">
+              <div class="w-9 h-9 rounded-full bg-zinc-950 border-2 border-screeps-green relative flex items-center justify-center shadow-[0_0_12px_rgba(71,177,101,0.4)] animate-pulse" style="animation-duration: 3s;">
+                <div class="w-3 h-3 rounded-full bg-screeps-green shadow-[0_0_6px_#47b165]"></div>
+                <div class="absolute inset-0.5 rounded-full border border-dashed border-screeps-green/40"></div>
+              </div>
+              <span class="font-mono text-[7px] text-screeps-green font-bold">HEALER</span>
+            </div>
+
+            <!-- Attacker Creep (Player 1 - Blue) -->
+            <div class="absolute top-[50%] left-[36%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 z-20">
+              <div class="w-10 h-10 rounded-full bg-zinc-950 border-2 border-screeps-blue relative flex items-center justify-center shadow-[0_0_12px_rgba(89,115,255,0.4)]">
+                <div class="w-4 h-4 rounded-full bg-screeps-blue shadow-[0_0_6px_#5973ff]"></div>
+                <div class="absolute inset-0.5 rounded-full border border-dashed border-screeps-blue/50"></div>
+              </div>
+              <span class="font-mono text-[7px] text-screeps-blue font-bold">ATTACKER</span>
+            </div>
+
+            <!-- Enemy Creep (Player 2 - Orange) -->
+            <div class="absolute top-[46%] right-[32%] translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 z-20">
+              <div class="w-10 h-10 rounded-full bg-zinc-950 border-2 border-screeps-orange relative flex items-center justify-center shadow-[0_0_12px_rgba(255,170,71,0.4)]">
+                <div class="w-4 h-4 rounded-full bg-screeps-orange shadow-[0_0_6px_#ffaa47]"></div>
+                <div class="absolute inset-0.5 rounded-full border border-dashed border-screeps-orange/50"></div>
+              </div>
+              <span class="font-mono text-[7px] text-screeps-orange font-bold">ENEMY</span>
+            </div>
+
+            <!-- Target Flag -->
+            <div class="absolute top-[26%] right-[24%] translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 z-20">
+              <div class="w-7 h-7 flex items-center justify-center animate-bounce" style="animation-duration: 2s;">
+                <span class="text-lg filter drop-shadow-[0_0_6px_rgba(89,115,255,0.6)]">🚩</span>
+              </div>
+              <span class="font-mono text-[6px] text-zinc-400 font-bold">GOAL</span>
+            </div>
+
+            <!-- SVG Action Overlays -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="24%" y1="72%" x2="36%" y2="50%" stroke="#47b165" stroke-width="1.2" class="animate-pulse" />
+              <line x1="36%" y1="50%" x2="68%" y2="46%" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,4" style="animation: dash 2s linear infinite;" />
+              <line x1="68%" y1="46%" x2="76%" y2="26%" stroke="#fcdb03" stroke-width="0.8" stroke-dasharray="1,3" />
+            </svg>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Interactive Tag Filters -->
+  <section class="py-6 border-b border-white/5">
+    <div class="flex flex-wrap items-center gap-2" aria-label="Filter posts by tag">
+      <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mr-2">Filter:</span>
+      <button
+        data-tag="all"
+        class="tag-filter-btn active px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-all duration-200"
+      >
+        All Posts ({posts.length})
+      </button>
+      {allTags.map((tag) => {
+        const count = posts.filter(post => post.data.tags?.includes(tag)).length;
+        return (
+          <button
+            data-tag={tag}
+            class="tag-filter-btn px-3 py-1.5 rounded-lg border border-white/5 bg-zinc-950 text-zinc-400 hover:text-white hover:border-white/10 text-xs font-medium cursor-pointer transition-all duration-200"
+          >
+            {tag} ({count})
+          </button>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Featured Devlog Posts (Creative Grid) -->
+  <section class="py-12 border-b border-white/5" id="featured-section">
+    <h2 id="featured-header" class="text-xl font-bold text-white mb-6 uppercase tracking-wider font-mono flex items-center gap-2">
+      <span class="w-2 h-2 rounded bg-screeps-blue animate-pulse"></span>
+      Featured Research Logs
+    </h2>
+    <div id="featured-posts-container" class="grid grid-cols-1 md:grid-cols-12 gap-6">
+      {featuredPosts.map((post, index) => {
+        // Creative Asymmetrical layout sizing:
+        // index 0: md:col-span-8
+        // index 1: md:col-span-4
+        // index 2: md:col-span-4
+        // index 3: md:col-span-8
+        const colSpanClass = index % 4 === 0 || index % 4 === 3 ? 'md:col-span-8' : 'md:col-span-4';
+        const isHorizontal = index % 4 === 0 || index % 4 === 3;
+        
+        return (
+          <article
+            data-post-id={post.id}
+            data-post-tags={JSON.stringify(post.data.tags || [])}
+            data-search-content={`${post.data.title} ${post.data.description} ${(post.data.tags || []).join(' ')}`.toLowerCase()}
+            class={`post-card glass-card rounded-xl overflow-hidden flex flex-col border border-white/5 hover:border-screeps-blue/40 hover:shadow-[0_0_20px_rgba(89,115,255,0.15)] transition-all duration-300 group ${colSpanClass} ${isHorizontal ? 'md:flex-row' : ''}`}
+          >
+            {/* Image Container */}
+            <div class={`relative overflow-hidden bg-zinc-950 flex-shrink-0 ${isHorizontal ? 'md:w-1/2 min-h-[240px] md:min-h-0' : 'h-48 w-full'}`}>
+              {post.data.image && (
+                <img 
+                  src={post.data.image} 
+                  alt={post.data.title} 
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+              )}
+              {/* Corner tech details in card image */}
+              <div class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-zinc-950/80 border border-white/10 text-[9px] font-mono text-zinc-400 uppercase tracking-widest">
+                LOG_SEC_{index + 1}
+              </div>
+            </div>
+
+            {/* Content Container */}
+            <div class={`p-6 flex flex-col justify-between flex-1 ${isHorizontal ? 'md:w-1/2' : ''}`}>
+              <div class="space-y-4">
+                <div class="flex items-center justify-between text-xs font-mono text-screeps-orange">
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {new Date(post.data.pubDate).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric'
+                    })}
+                  </time>
+                  <span class="text-zinc-400 bg-zinc-900/60 px-2 py-0.5 rounded border border-white/5 text-[10px]">{getReadingTime(post.body)}</span>
+                </div>
+                <h3 class="text-xl font-bold text-white group-hover:text-screeps-blue transition-colors duration-300 leading-tight">
+                  <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                </h3>
+                <p class="text-zinc-400 text-sm leading-relaxed line-clamp-3">
+                  {post.data.description}
+                </p>
+              </div>
+              <div class="pt-4 space-y-4">
+                {post.data.tags && (
+                  <div class="flex flex-wrap gap-1.5">
+                    {post.data.tags.slice(0, 3).map((tag) => (
+                      <span class="px-2 py-0.5 rounded bg-zinc-900/70 border border-white/5 text-[10px] text-zinc-400">{tag}</span>
+                    ))}
+                  </div>
+                )}
+                <div class="border-t border-white/5 pt-3">
+                  <a href={`/blog/${post.id}`} class="text-xs font-semibold text-screeps-blue hover:text-white transition-colors inline-flex items-center gap-1">
+                    Read Featured Article <span class="group-hover:translate-x-1 transition-transform duration-200">&rarr;</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Regular Devlog Posts -->
+  {regularPosts.length > 0 && (
+    <section class="py-12" id="regular-section">
+      <h2 id="regular-header" class="text-xl font-bold text-white mb-6 uppercase tracking-wider font-mono flex items-center gap-2">
+        <span class="w-2 h-2 rounded bg-zinc-600"></span>
+        Other Research Logs
+      </h2>
+      <div id="posts-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {regularPosts.map((post) => (
+          <article
+            data-post-id={post.id}
+            data-post-tags={JSON.stringify(post.data.tags || [])}
+            data-search-content={`${post.data.title} ${post.data.description} ${(post.data.tags || []).join(' ')}`.toLowerCase()}
+            class="post-card glass-card rounded-lg overflow-hidden flex flex-col justify-between h-full border border-white/5 transition-all duration-300"
+          >
+            <div class="p-6 space-y-4">
+              <div class="flex items-center justify-between text-xs font-mono text-screeps-orange">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {new Date(post.data.pubDate).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                  })}
+                </time>
+                <span class="text-zinc-400 bg-zinc-900/60 px-2 py-0.5 rounded border border-white/5 text-[10px]">{getReadingTime(post.body)}</span>
+              </div>
+              <h3 class="text-xl font-bold text-white hover:text-screeps-blue transition-colors duration-300">
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              </h3>
+              <p class="text-zinc-400 text-sm leading-relaxed line-clamp-3">
+                {post.data.description}
+              </p>
+            </div>
+            <div class="px-6 pb-6 pt-2 space-y-4">
+              {post.data.tags && (
+                <div class="flex flex-wrap gap-1.5">
+                  {post.data.tags.map((tag) => (
+                    <span class="px-2 py-0.5 rounded bg-zinc-900/70 border border-white/5 text-[10px] text-zinc-400">{tag}</span>
+                  ))}
+                </div>
+              )}
+              <div class="border-t border-white/5 pt-3">
+                <a href={`/blog/${post.id}`} class="text-xs font-semibold text-screeps-blue hover:text-white transition-colors inline-flex items-center gap-1 group">
+                  Read Article <span class="group-hover:translate-x-1 transition-transform duration-200">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Empty State for Search/Filters -->
+  <div id="empty-state" class="hidden glass-panel p-16 text-center rounded-lg border border-white/5 my-12">
+    <svg class="mx-auto h-12 w-12 text-zinc-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <h3 class="text-lg font-medium text-white mb-1">No logs match your filter</h3>
+    <p class="text-zinc-400 text-sm">Try clearing your search query or choosing another tag filter.</p>
+  </div>
+
+  <!-- Client-side Interactive Search & Tag Filter Controller -->
+  <script>
+    const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    const tagButtons = document.querySelectorAll('.tag-filter-btn');
+    const postCards = document.querySelectorAll('.post-card');
+    const emptyState = document.getElementById('empty-state');
+
+    const featuredSection = document.getElementById('featured-section');
+    const regularSection = document.getElementById('regular-section');
+
+    let activeTag = 'all';
+    let searchQuery = '';
+
+    function filterPosts() {
+      let visibleCount = 0;
+      let visibleFeatured = 0;
+      let visibleRegular = 0;
+
+      postCards.forEach((card) => {
+        const element = card as HTMLElement;
+        const searchContent = element.dataset.searchContent || '';
+        const postTagsJson = element.dataset.postTags || '[]';
+        const postTags = JSON.parse(postTagsJson);
+
+        const matchesSearch = searchContent.includes(searchQuery);
+        const matchesTag = activeTag === 'all' || postTags.includes(activeTag);
+
+        const isFeatured = element.closest('#featured-posts-container') !== null;
+
+        if (matchesSearch && matchesTag) {
+          element.classList.remove('hidden');
+          visibleCount++;
+          if (isFeatured) {
+            visibleFeatured++;
+          } else {
+            visibleRegular++;
+          }
+        } else {
+          element.classList.add('hidden');
+        }
+      });
+
+      // Hide or show sections dynamically
+      if (featuredSection) {
+        if (visibleFeatured === 0) {
+          featuredSection.classList.add('hidden');
+        } else {
+          featuredSection.classList.remove('hidden');
+        }
+      }
+
+      if (regularSection) {
+        if (visibleRegular === 0) {
+          regularSection.classList.add('hidden');
+        } else {
+          regularSection.classList.remove('hidden');
+        }
+      }
+
+      if (visibleCount === 0) {
+        emptyState?.classList.remove('hidden');
+      } else {
+        emptyState?.classList.add('hidden');
+      }
+    }
+
+    // Search query listener
+    searchInput?.addEventListener('input', (e) => {
+      searchQuery = (e.target as HTMLInputElement).value.toLowerCase().trim();
+      filterPosts();
+    });
+
+    // Tag button listeners
+    tagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tagButtons.forEach(b => {
+          b.classList.remove('active', 'border-screeps-blue', 'bg-screeps-blue/10', 'text-screeps-blue');
+          b.classList.add('border-white/5', 'bg-zinc-950', 'text-zinc-400');
+        });
+
+        btn.classList.add('active', 'border-screeps-blue', 'bg-screeps-blue/10', 'text-screeps-blue');
+        btn.classList.remove('border-white/5', 'bg-zinc-950', 'text-zinc-400');
+
+        activeTag = btn.getAttribute('data-tag') || 'all';
+        filterPosts();
+      });
+    });
+
+    // Initial styling for active tag button
+    const defaultBtn = document.querySelector('.tag-filter-btn[data-tag="all"]');
+    if (defaultBtn) {
+      defaultBtn.classList.add('border-screeps-blue', 'bg-screeps-blue/10', 'text-screeps-blue');
+      defaultBtn.classList.remove('border-white/5', 'bg-zinc-950', 'text-zinc-400');
+    }
+
+    // Run initial filter on page load
+    filterPosts();
+  </script>
+</Layout>

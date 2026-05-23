@@ -1,0 +1,74 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { getReadingTime } from '../../utils/readingTime';
+
+const posts = await getCollection('blog')
+  .then(coll => coll.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()))
+  .catch(() => []);
+---
+
+<Layout 
+  title="bacha.dev | Blog & Devlog" 
+  description="Technical documentation of reverse engineering, simulation physics, and autonomous agents in Screeps: Arena."
+>
+  <div class="space-y-12">
+    <div class="space-y-4 border-b border-white/5 pb-10">
+      <h1 class="text-4xl font-extrabold text-white">Engineering Logs & Research Notes</h1>
+      <p class="text-zinc-400 text-lg max-w-2xl">
+        Notes from the local Screeps Arena server replica, official replay fixtures, strict comparison reports, and bot evaluation tooling.
+      </p>
+    </div>
+
+    {posts.length === 0 ? (
+      <div class="glass-panel p-12 text-center rounded-lg border border-white/5">
+        <p class="text-zinc-400 text-lg">No log entries published yet.</p>
+      </div>
+    ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {posts.map((post) => (
+          <article class="glass-card rounded-lg flex flex-col justify-between h-full border border-white/5 shadow-lg group">
+            <div class="p-8 space-y-4">
+              <div class="flex items-center justify-between text-xs font-mono flex-wrap gap-2">
+                <span class="text-screeps-orange">
+                  {new Date(post.data.pubDate).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </span>
+                <div class="flex items-center gap-2">
+                  {post.data.author && <span class="text-zinc-400">By {post.data.author}</span>}
+                  <span class="text-zinc-600">|</span>
+                  <span class="text-zinc-400 bg-zinc-900/60 px-2 py-0.5 rounded border border-white/5 text-[10px]">{getReadingTime(post.body)}</span>
+                </div>
+              </div>
+              
+              <h2 class="text-2xl font-bold text-white group-hover:text-screeps-blue transition-colors duration-300">
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              </h2>
+              
+              <p class="text-zinc-400 text-sm leading-relaxed line-clamp-4">
+                {post.data.description}
+              </p>
+
+              {post.data.tags && (
+                <div class="flex flex-wrap gap-2 pt-1">
+                  {post.data.tags.slice(0, 4).map((tag) => (
+                    <span class="px-2 py-1 rounded-md bg-zinc-900/70 border border-white/5 text-[11px] text-zinc-300">{tag}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+            
+            <div class="px-8 pb-8 pt-2">
+              <a href={`/blog/${post.id}`} class="text-sm font-semibold text-screeps-blue hover:text-white transition-colors inline-flex items-center gap-1">
+                Read Entry <span class="text-sm transition-transform group-hover:translate-x-1 duration-300">&rarr;</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+</Layout>
