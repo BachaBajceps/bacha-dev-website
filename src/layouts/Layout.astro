@@ -1,113 +1,29 @@
 ---
 import '../styles/global.css';
 
-interface Props {
-  title?: string;
-  description?: string;
-  image?: string;
-}
-
-const { 
-  title = "bacha.dev | Screeps Arena Engineering Notes",
-  description = "Technical devlog for a local Screeps Arena server replica, replay compatibility checker, automation bridge, and bot tournament tooling.",
-  image = "/images/default-og.jpg"
-} = Astro.props;
-
-const ogImageUrl = new URL(image, Astro.site || 'https://bacha.dev').toString();
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://bacha.dev').toString();
+const title = 'Bacha.dev — Screeps Arena';
+const description = 'Bacha’s Screeps Arena portfolio covers the ScreepsML simulator, a PPO league, and v8c tournament results.';
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
-
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
-    
-    <!-- Primary SEO Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101611" />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImageUrl} />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalUrl} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <title>{title}</title>
   </head>
-  <body class="bg-cyber-bg text-zinc-100 font-sans antialiased min-h-screen flex flex-col justify-between relative">
-    
-    <div class="fixed inset-0 pointer-events-none z-0 page-grid"></div>
-
-    <header class="w-full max-w-5xl mx-auto px-4 pt-6 z-10">
-      <nav class="glass-panel px-4 sm:px-6 py-4 flex items-center justify-between rounded-lg border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.28)]">
-        <a href="/" class="flex items-center gap-2 group">
-          <span class="w-3 h-3 rounded-sm bg-screeps-green shadow-[0_0_10px_rgba(71,177,101,0.65)]"></span>
-          <span class="text-xl font-bold text-white group-hover:text-screeps-blue transition-colors duration-300">
-            bacha<span class="text-screeps-blue">.dev</span>
-          </span>
-        </a>
-        
-        <div class="flex items-center gap-4 sm:gap-6">
-          <a href="/" class="text-sm font-medium text-zinc-300 hover:text-white hover:neon-text-blue transition-all">Home</a>
-          <a href="/blog" class="text-sm font-medium text-zinc-300 hover:text-white hover:neon-text-blue transition-all">Blog / Devlog</a>
-          <a href="/rss.xml" class="text-zinc-400 hover:text-screeps-orange transition-colors" title="RSS Feed" aria-label="RSS Feed">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z"></path>
-            </svg>
-          </a>
-        </div>
-      </nav>
-    </header>
-
-    <main class="w-full max-w-5xl mx-auto px-4 py-10 flex-grow z-10">
-      <slot />
-    </main>
-
-    <footer class="w-full max-w-5xl mx-auto px-4 pb-8 z-10">
-      <div class="glass-panel p-6 rounded-lg flex flex-col md:flex-row items-center justify-between gap-4 border border-white/5 text-zinc-400 text-sm">
-        <div>
-          <span>&copy; {new Date().getFullYear()} bacha.dev. Astro site for Screeps Arena engineering notes.</span>
-        </div>
-        
-        <div class="flex items-center gap-5">
-          <a href="https://github.com/BachaBajceps" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-white hover:scale-110 transition-all duration-300" title="GitHub" aria-label="GitHub profile">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.269c0-5.536-4.477-10.017-10.022-10.017z" clip-rule="evenodd" />
-            </svg>
-          </a>
-          <a href="https://x.com/BachaBajceps" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-[#1d9bf0] hover:scale-110 transition-all duration-300" title="X (formerly Twitter)" aria-label="X (formerly Twitter) profile">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-            </svg>
-          </a>
-          <a href="https://www.instagram.com/bachabajceps/" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-[#e1306c] hover:scale-110 transition-all duration-300" title="Instagram" aria-label="Instagram profile">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.01 3.796.056 1.03.047 1.77.213 2.4.457a4.902 4.902 0 011.77 1.15c.53.533.896 1.129 1.14 1.77.244.63.41 1.37.457 2.4.047 1.01.056 1.36.056 3.79c0 2.43-.01 2.78-.056 3.79-.047 1.03-.213 1.77-.457 2.4a4.902 4.902 0 01-1.15 1.77c-.533.53-.1.896-.77 1.14-.63.244-1.37.41-2.4.457-1.01.047-1.36.056-3.79.056s-2.78-.01-3.79-.056c-1.03-.047-1.77-.213-2.4-.457a4.902 4.902 0 01-1.77-1.15c-.53-.533-.896-1.129-1.14-1.77-.244-.63-.41-1.37-.457-2.4C2.01 14.8.056 12.315.056 12c0-2.43.01-2.78.056-3.79.047-1.03.213-1.77.457-2.4a4.902 4.902 0 011.15-1.77c.533-.53 1.129-.896 1.77-1.14.63-.244 1.37-.41 2.4-.457 1.01-.047 1.36-.056 3.79-.056zm-1.1 1.8c-2.33 0-2.6.01-3.51.05-.88.04-1.35.19-1.67.31-.42.16-.72.36-1.04.68-.32.32-.52.62-.68 1.04-.12.32-.27.79-.31 1.67-.04.91-.05 1.18-.05 3.51s.01 2.6.05 3.51c.04.88.19 1.35.31 1.67.16.42.36.72.68 1.04.32.32.62.52 1.04.68.32.12.79.27 1.67.31.91.04 1.18.05 3.51.05s2.6-.01 3.51-.05c.88-.04 1.35-.19 1.67-.31.42-.16.72-.36 1.04-.68.32-.32.52-.62.68-1.04.12-.32.27-.79.31-1.67.04-.91.05-1.18.05-3.51s-.01-2.6-.05-3.51c-.04-.88-.19-1.35-.31-1.67-.16-.42-.36-.72-.68-1.04-.32-.32-.62-.52-1.04-.68-.32-.12-.79-.27-1.67-.31-.91-.04-1.18-.05-3.51-.05zm0 3.25a4.95 4.95 0 100 9.9 4.95 4.95 0 000-9.9zm0 8.1a3.15 3.15 0 110-6.3 3.15 3.15 0 010 6.3zm5.3-8.662a1.15 1.15 0 112.3 0 1.15 1.15 0 01-2.3 0z" clip-rule="evenodd" />
-            </svg>
-          </a>
-          <a href="https://pl.pinterest.com/Bacha_Bajceps/" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-[#bd081c] hover:scale-110 transition-all duration-300" title="Pinterest" aria-label="Pinterest profile">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M12.002 2C6.479 2 2 6.479 2 12.002c0 4.237 2.637 7.854 6.398 9.32-.088-.791-.167-2.004.035-2.868.181-.78 1.172-4.97 1.172-4.97s-.299-.6-.299-1.486c0-1.39.806-2.428 1.81-2.428.852 0 1.264.64 1.264 1.408 0 .858-.546 2.14-.828 3.33-.236.995.5 1.807 1.48 1.807 1.778 0 3.144-1.874 3.144-4.58 0-2.393-1.72-4.068-4.177-4.068-2.847 0-4.518 2.135-4.518 4.341 0 .86.331 1.78.744 2.28a.3.3 0 01.069.288c-.076.318-.245.998-.278 1.139-.044.186-.145.226-.334.139-1.246-.58-2.025-2.4-2.025-3.864 0-3.146 2.286-6.037 6.592-6.037 3.46 0 6.15 2.466 6.15 5.762 0 3.438-2.168 6.205-5.178 6.205-1.01 0-1.962-.525-2.287-1.147l-.622 2.373c-.225.867-.834 1.954-1.242 2.616A9.99 9.99 0 0012.002 22c5.522 0 10-4.478 10-10.002C22 6.479 17.524 2 12.002 2z" clip-rule="evenodd" />
-            </svg>
-          </a>
-          <a href="https://www.youtube.com/@bachabajceps5803" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-[#ff0000] hover:scale-110 transition-all duration-300" title="YouTube" aria-label="YouTube channel">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M23.498 6.163a3.003 3.003 0 00-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.508a3.003 3.003 0 00-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 002.11 2.11c1.87.508 9.388.508 9.388.508s7.518 0 9.388-.508a3.003 3.003 0 002.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" clip-rule="evenodd" />
-            </svg>
-          </a>
-        </div>
-      </div>
-    </footer>
+  <body>
+    <a class="skip-link" href="#tresc">Skip to content</a>
+    <slot />
   </body>
 </html>
