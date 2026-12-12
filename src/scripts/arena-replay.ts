@@ -1,11 +1,4 @@
-type Unit = [id: number, side: 1 | 2, x: number, y: number, hp: number];
-type Frame = [tick: number, flagOwners: (0 | 1 | 2)[], units: Unit[]];
-type Replay = {
-  step: number;
-  transform: { left: number; top: number; cell: number; cellY: number };
-  flags: [x: number, y: number][];
-  frames: Frame[];
-};
+import { decodeFrames, type PackedReplay } from './arena-replay-data';
 
 const palette = ['#86c5ad', '#a6f5b1', '#f9b866'];
 const ticksPerSecond = 20;
@@ -24,11 +17,12 @@ async function initReplay(figure: HTMLElement) {
   const [replay] = await Promise.all([
     fetch(replayUrl).then(async response => {
       if (!response.ok) throw new Error('Replay unavailable');
-      return await response.json() as Replay;
+      return await response.json() as PackedReplay;
     }),
     terrain.decode(),
   ]);
   if (!replay.frames.length || replay.step <= 0) return;
+  const frames = decodeFrames(replay);
   const { left, top, cell, cellY } = replay.transform;
   const xAt = (x: number) => Math.round(left + (x + .5) * cell);
   const yAt = (y: number) => Math.round(top + (y + .5) * cellY);
@@ -40,11 +34,11 @@ async function initReplay(figure: HTMLElement) {
 
   const drawFrame = () => {
     const context = ctx;
-    const [tick, flagOwners, units] = replay.frames[current];
+    const [tick, flagOwners, units] = frames[current];
     context.drawImage(terrain, 0, 0);
     for (let sample = Math.max(0, current - 8); sample < current; sample += 2) {
       context.globalAlpha = .14 + .035 * (8 - (current - sample));
-      for (const [, side, x, y] of replay.frames[sample][2]) {
+      for (const [side, x, y] of frames[sample][2]) {
         context.fillStyle = palette[side];
         context.fillRect(xAt(x) - 1, yAt(y) - 1, 2, 2);
       }
@@ -66,14 +60,14 @@ async function initReplay(figure: HTMLElement) {
       else context.stroke();
     });
     context.globalAlpha = 1;
-    for (const [, side, x, y, hp] of units) {
+    for (const [side, x, y, marked] of units) {
       const u = xAt(x), v = yAt(y);
       context.fillStyle = '#08181a';
       context.fillRect(u - 3, v - 3, 7, 7);
       context.strokeStyle = context.fillStyle = palette[side];
       context.strokeRect(u - 3.5, v - 3.5, 7, 7);
       context.fillRect(u, v, 2, 2);
-      if (hp > 100 && hp < 800) context.fillRect(u - 2, v + 5, 4, 1);
+      if (marked) context.fillRect(u - 2, v + 5, 4, 1);
     }
     tickLabel.textContent = String(tick);
     canvas.hidden = false;
@@ -88,7 +82,7 @@ async function initReplay(figure: HTMLElement) {
     if (timer !== undefined) return;
     drawFrame();
     timer = window.setInterval(() => {
-      current = (current + 1) % replay.frames.length;
+      current = (current + 1) % frames.length;
       drawFrame();
     }, 1000 * replay.step / ticksPerSecond);
   }
